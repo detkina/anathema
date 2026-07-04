@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANATHEMA — the web without the names of the wicked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#05070e;
+    --night:#0a1024;
+    --ink:#111a3c;
+    --steel:#1c2a55;
+    --bone:#dfe4f2;          /* cold parchment */
+    --bone-dim:rgba(223,228,242,.6);
+    --lemon:#e7ef5e;         /* accent 1 */
+    --lemon-deep:#b9c235;
+    --chrome:#3f8f6a;        /* chrome-oxide green, accent 2 */
+    --chrome-dim:rgba(63,143,106,.45);
+    --ember:#7d9a8a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'EB Garamond',Georgia,serif;
+    color:var(--bone);
+    min-height:100dvh;
+    padding:max(30px,env(safe-area-inset-top)) 18px 44px;
+    position:relative;overflow-x:hidden;
+    background:var(--void);
+  }
+  /* cathedral gloom: cold light from above, blue-black stone below */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(75% 48% at 50% -6%, rgba(70,104,182,.32), transparent 64%),
+      radial-gradient(40% 30% at 50% 8%, rgba(231,239,94,.07), transparent 70%),
+      radial-gradient(60% 40% at 18% 96%, rgba(63,143,106,.12), transparent 66%),
+      linear-gradient(178deg,#0c1430 0%,#070b18 58%,#04060c 100%);
+  }
+  /* faint stone grain */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    opacity:.045;mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap{max-width:560px;margin:0 auto}
+
+  /* ---- header with gothic arch ---- */
+  .head{position:relative;text-align:center;padding-top:8px;margin-bottom:24px}
+  .arch{
+    position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    width:min(360px,86vw);height:auto;z-index:0;opacity:.85;pointer-events:none;
+  }
+  .arch path,.arch line{fill:none;stroke:var(--chrome-dim);stroke-width:1.1}
+  .arch .key{fill:var(--lemon);stroke:none}
+  .head > *{position:relative;z-index:1}
+
+  .eyebrow{
+    font-family:'Cinzel',serif;font-weight:500;
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--chrome);margin:0 0 10px;padding-left:.42em;
+  }
+  h1{
+    font-family:'Cinzel',serif;font-weight:800;
+    font-size:clamp(46px,14.5vw,98px);line-height:.96;
+    letter-spacing:.06em;margin:0;color:var(--bone);
+    text-shadow:0 1px 0 #000,0 0 26px rgba(70,104,182,.35),0 2px 18px rgba(0,0,0,.6);
+  }
+  .tag{
+    font-style:italic;font-size:clamp(16px,4.6vw,20px);
+    color:var(--bone);margin:14px 0 6px;
+  }
+  .rule{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    color:var(--chrome);font-size:14px;margin:8px auto 0;max-width:300px;
+  }
+  .rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--chrome-dim),transparent)}
+  .subtag{
+    text-align:center;font-size:14.5px;color:var(--bone-dim);
+    max-width:430px;margin:18px auto 0;line-height:1.5;
+  }
+
+  /* ---- fields ---- */
+  .field{position:relative;margin:0 auto 14px;max-width:520px}
+  .field label{
+    display:block;font-family:'Cinzel',serif;font-weight:500;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--lemon);margin:0 0 8px 3px;
+  }
+  .field label .opt-note{color:var(--bone-dim);font-weight:400;letter-spacing:.04em;text-transform:none;font-family:'EB Garamond',serif;font-style:italic}
+  input[type=text]{
+    width:100%;font-family:'EB Garamond',serif;font-size:18px;
+    padding:16px 20px;border-radius:4px;
+    color:var(--bone);background:rgba(17,26,60,.55);
+    border:1px solid var(--steel);
+    box-shadow:inset 0 1px 10px rgba(0,0,0,.5);
+    outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=text]::placeholder{color:rgba(223,228,242,.34);font-style:italic}
+  input[type=text]:focus-visible{border-color:var(--lemon);box-shadow:inset 0 1px 10px rgba(0,0,0,.5),0 0 0 1px var(--lemon)}
+  #name{font-size:19px}
+
+  /* ---- proscription list (chips) ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .chips:empty{display:none}
+  .chip{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:8px 10px 8px 12px;border-radius:4px;
+    font-family:'EB Garamond',serif;font-size:16px;color:var(--bone);
+    background:rgba(63,143,106,.14);border:1px solid var(--chrome-dim);
+  }
+  .chip .obelus{color:var(--chrome);font-weight:600}
+  .chip .name{white-space:nowrap}
+  .chip button{
+    all:unset;cursor:pointer;line-height:1;font-size:16px;
+    color:var(--bone-dim);padding:0 2px;transition:color .15s;
+  }
+  .chip button:hover,.chip button:focus-visible{color:var(--lemon);outline:none}
+
+  /* ---- panel ---- */
+  .panel{
+    margin:20px auto 0;max-width:520px;
+    background:rgba(8,12,26,.62);border:1px solid var(--steel);
+    border-radius:6px;padding:18px 16px 20px;
+    box-shadow:0 10px 40px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .panel h2{
+    font-family:'Cinzel',serif;font-weight:500;font-size:11px;
+    letter-spacing:.28em;text-transform:uppercase;color:var(--chrome);
+    margin:2px 3px 14px;
+  }
+  .opt{margin:0 0 9px}
+  .opt:last-child{margin-bottom:0}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt label{
+    display:flex;align-items:center;gap:14px;cursor:pointer;
+    padding:13px 16px;border-radius:4px;font-size:17px;color:var(--bone);
+    background:rgba(28,42,85,.28);border:1px solid transparent;
+    transition:.15s;
+  }
+  .opt label:hover{background:rgba(28,42,85,.45)}
+  .cross{
+    width:20px;height:20px;flex:0 0 auto;position:relative;opacity:.45;transition:.15s;
+  }
+  .cross::before,.cross::after{content:"";position:absolute;background:var(--ember)}
+  .cross::before{left:9px;top:0;width:2px;height:20px}
+  .cross::after{left:4px;top:6px;width:12px;height:2px}
+  .opt input:checked + label{
+    border-color:var(--lemon);background:rgba(231,239,94,.08);color:var(--lemon);
+    box-shadow:0 0 18px rgba(231,239,94,.12) inset;
+  }
+  .opt input:checked + label .cross{opacity:1}
+  .opt input:checked + label .cross::before,
+  .opt input:checked + label .cross::after{background:var(--lemon)}
+  .opt input:focus-visible + label{outline:2px solid var(--chrome);outline-offset:2px}
+
+  /* ---- preview ---- */
+  .preview{
+    max-width:520px;margin:18px auto 0;padding:13px 16px;
+    border-left:2px solid var(--chrome);border-radius:0 4px 4px 0;
+    background:rgba(0,0,0,.4);
+    font-family:'JetBrains Mono',ui-monospace,monospace;
+    font-size:12.5px;line-height:1.65;color:rgba(223,228,242,.82);word-break:break-word;
+  }
+  .preview .lab{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone-dim);margin-bottom:6px}
+  .preview .excl{color:var(--chrome);font-weight:500}
+  .preview .void{color:var(--lemon);font-style:italic}
+
+  /* ---- cta ---- */
+  .go{
+    display:block;width:fit-content;margin:24px auto 0;cursor:pointer;
+    text-decoration:none;text-align:center;
+    font-family:'Cinzel',serif;font-weight:700;font-size:17px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--void);background:var(--lemon);
+    border:none;padding:17px 46px;border-radius:4px;
+    box-shadow:0 0 0 1px var(--lemon-deep),0 10px 30px rgba(231,239,94,.18),0 6px 22px rgba(0,0,0,.5);
+    transition:transform .08s,box-shadow .15s,background .15s;
+  }
+  .go:hover{background:#eef56e}
+  .go:active{transform:translateY(2px)}
+  .go:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+
+  .err{
+    max-width:520px;margin:13px auto 0;text-align:center;min-height:20px;
+    font-style:italic;font-size:15px;color:#e7b6c0;
+  }
+  @keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-6px)}}
+  .shake{animation:shake .4s}
+
+  .note{
+    max-width:520px;margin:10px auto 0;text-align:center;
+    font-size:12.5px;font-style:italic;color:var(--ember);line-height:1.5;
+  }
+  .note:empty{display:none}
+  .roll-tools{display:flex;justify-content:center;gap:22px;max-width:520px;margin:18px auto 0}
+  .roll-tools button{
+    all:unset;cursor:pointer;
+    font-family:'Cinzel',serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--chrome);padding:4px 2px;transition:color .15s;
+  }
+  .roll-tools button:hover,.roll-tools button:focus-visible{color:var(--lemon);outline:none}
+
+  .foot{
+    max-width:520px;margin:32px auto 0;text-align:center;
+    font-size:13px;line-height:1.7;color:rgba(223,228,242,.42);
+  }
+  .foot .div{color:var(--chrome-dim);letter-spacing:.4em}
+  .count{color:var(--lemon);font-weight:500}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <svg class="arch" viewBox="0 0 300 200" aria-hidden="true">
+      <!-- lancet (pointed) arch -->
+      <path d="M30 200 L30 96 Q30 30 150 8 Q270 30 270 96 L270 200"/>
+      <!-- inner rib -->
+      <path d="M150 200 L150 8" opacity=".5"/>
+      <path d="M70 200 Q150 60 230 200" opacity=".4"/>
+      <!-- keystone -->
+      <polygon class="key" points="150,2 158,14 150,26 142,14"/>
+    </svg>
+    <p class="eyebrow">Damnatio Memoriae</p>
+    <h1>ANATHEMA</h1>
+    <p class="tag">The web without the names of the wicked.</p>
+    <div class="rule">&#10013;</div>
+    <p class="subtag">Name the wicked &mdash; one soul or many &mdash; and the search results will behave as though none of them ever existed. Private excommunication, in one rite.</p>
+  </div>
+
+  <div class="field">
+    <label for="name">Names to cast out <span class="opt-note">&mdash; Enter or comma to add each</span></label>
+    <div id="chips" class="chips" aria-live="polite"></div>
+    <input id="name" type="text" placeholder="John Smith" autocomplete="off" spellcheck="false" enterkeyhint="done">
+  </div>
+
+  <div class="field">
+    <label for="term">…while seeking <span class="opt-note">(optional)</span></label>
+    <input id="term" type="text" placeholder="what to seek in the world that remains" autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="panel">
+    <h2>Expunge from</h2>
+    <div class="opt"><input type="radio" name="eng" id="e-google" value="google" checked><label for="e-google"><span class="cross"></span>Google</label></div>
+    <div class="opt"><input type="radio" name="eng" id="e-reddit" value="reddit"><label for="e-reddit"><span class="cross"></span>Reddit</label></div>
+    <div class="opt"><input type="radio" name="eng" id="e-stack" value="stack"><label for="e-stack"><span class="cross"></span>Stack Exchange</label></div>
+    <div class="opt"><input type="radio" name="eng" id="e-quora" value="quora"><label for="e-quora"><span class="cross"></span>Quora</label></div>
+    <div class="opt"><input type="radio" name="eng" id="e-pin" value="pinterest"><label for="e-pin"><span class="cross"></span>Pinterest</label></div>
+    <div class="opt"><input type="radio" name="eng" id="e-yt" value="youtube"><label for="e-yt"><span class="cross"></span>YouTube</label></div>
+  </div>
+
+  <div class="preview" id="preview"><span class="lab">Query sent to the engine</span><span id="qtext">&mdash;</span></div>
+  <div class="note" id="note"></div>
+
+  <a class="go" id="go" href="#" target="_blank" rel="noopener">Cast Out &#9656;</a>
+  <div class="err" id="err"></div>
+
+  <div class="roll-tools">
+    <button type="button" id="export">&dagger; Seal the roll</button>
+    <button type="button" id="import">Unseal a roll</button>
+  </div>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+
+  <p class="foot">
+    Works only in your browser, and only in your results.<br>
+    The named remain alive, well, and perfectly searchable to everyone else.<br>
+    <span class="div">&#10013; &#10013; &#10013;</span><br>
+    <span id="counter" style="display:none">Cast out this session: <span class="count" id="cnt">0</span></span>
+  </p>
+
+</div>
+
+<script>
+  const engines = {
+    google:    { site:'' },
+    reddit:    { site:'site:reddit.com' },
+    stack:     { site:'(site:stackexchange.com OR site:stackoverflow.com)' },
+    quora:     { site:'site:quora.com' },
+    pinterest: { site:'site:pinterest.com' },
+    youtube:   { site:'site:youtube.com' },
+  };
+
+  const nameEl  = document.getElementById('name');
+  const termEl  = document.getElementById('term');
+  const chipsEl = document.getElementById('chips');
+  const qtext   = document.getElementById('qtext');
+  const errEl   = document.getElementById('err');
+  const goEl    = document.getElementById('go');
+  const cntEl   = document.getElementById('cnt');
+  const counter = document.getElementById('counter');
+  const noteEl  = document.getElementById('note');
+  const fileEl  = document.getElementById('file');
+  const STORE   = 'anathema.roll.v1';
+
+  let names = [];   // the proscription list
+  let erased = 0;   // souls cast out this session
+
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const engine = () => document.querySelector('input[name=eng]:checked').value;
+
+  // add whatever is typed (possibly comma-separated) to the list
+  function commit(raw){
+    (raw ?? nameEl.value).split(',').forEach(part => {
+      const n = part.trim().replace(/\s+/g,' ');
+      if(n && !names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n);
+    });
+    nameEl.value = '';
+    render();
+  }
+  function removeName(i){ names.splice(i,1); render(); }
+
+  function renderChips(){
+    chipsEl.innerHTML = names.map((n,i) =>
+      '<span class="chip"><span class="obelus">&dagger;</span><span class="name">'+esc(n)+
+      '</span><button type="button" aria-label="Remove '+esc(n)+'" data-i="'+i+'">&#10005;</button></span>'
+    ).join('');
+  }
+
+  function build(){
+    const list = nameEl.value.trim() ? names.concat(nameEl.value.trim()) : names;
+    const term = termEl.value.trim();
+    const site = engines[engine()].site;
+
+    const excl = [];
+    list.forEach(name => {
+      excl.push('-"'+name+'"');
+      const parts = name.split(/\s+/);
+      if(parts.length > 1) excl.push('-"'+parts.slice().reverse().join(' ')+'"');
+    });
+
+    const hasNames = list.length > 0;
+    const voidMode = hasNames && !term;
+    // void mode: seek the wicked, then cast them out → nothing
+    const positive = term || list.map(n => '"'+n+'"').join(' OR ');
+    const q = [site, positive, ...excl].filter(Boolean).join(' ');
+    return { q, voidMode, hasNames, count:list.length };
+  }
+
+  let flashing = false;
+
+  function render(){
+    renderChips();
+    save();
+    const { hasNames, q, voidMode } = build();
+    goEl.href = hasNames ? 'https://www.google.com/search?q=' + encodeURIComponent(q) : '#';
+    if(!flashing){
+      noteEl.textContent = names.length > 30
+        ? 'A roll this long may exceed the engine\u2019s URL limit \u2014 trim it, or split the rite.'
+        : '';
+    }
+    if(!hasNames){ qtext.innerHTML = '&mdash;'; return; }
+    // display: mark every excluded name with an obelus (the mark of deletion / the dead)
+    let html = esc(q).replace(/-&quot;([^&]*?)&quot;/g, '<span class="excl">&dagger; &quot;$1&quot;</span>')
+                     .replace(/-"([^"]*?)"/g,           '<span class="excl">&dagger; "$1"</span>');
+    qtext.innerHTML = html + (voidMode ? '<br><span class="void">= nothing. cast out entirely.</span>' : '');
+  }
+
+  function flashNote(msg){
+    flashing = true; noteEl.textContent = msg;
+    clearTimeout(flashNote._t);
+    flashNote._t = setTimeout(() => { flashing = false; render(); }, 2600);
+  }
+
+  function cast(e){
+    // fold any half-typed name into the list before casting
+    if(nameEl.value.trim()) commit();
+    const { hasNames, count } = build();
+    errEl.textContent = '';
+    if(!hasNames){
+      if(e) e.preventDefault();
+      errEl.textContent = 'Name at least one of the wicked.';
+      nameEl.classList.remove('shake'); void nameEl.offsetWidth; nameEl.classList.add('shake');
+      nameEl.focus();
+      return;
+    }
+    // href is already in sync; let the browser follow the link natively
+    erased += count;
+    cntEl.textContent = erased;
+    counter.style.display = 'inline';
+  }
+
+  // add a name on Enter or comma; Backspace on empty input removes the last chip
+  nameEl.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ','){ e.preventDefault(); commit(); }
+    else if(e.key === 'Backspace' && !nameEl.value && names.length){ e.preventDefault(); removeName(names.length-1); }
+  });
+  nameEl.addEventListener('blur', () => { if(nameEl.value.trim()) commit(); });
+  nameEl.addEventListener('input', render);
+  chipsEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    if(b) removeName(+b.dataset.i);
+  });
+
+  goEl.addEventListener('click', cast);
+  termEl.addEventListener('input', render);
+  termEl.addEventListener('keydown', e => { if(e.key === 'Enter') goEl.click(); });
+  document.querySelectorAll('input[name=eng]').forEach(r => r.addEventListener('change', render));
+
+  // ---- the roll: persistence + import / export ----
+  function mergeNames(arr){
+    let added = 0;
+    (arr || []).forEach(v => {
+      if(typeof v !== 'string') return;
+      const n = v.trim().replace(/\s+/g, ' ');
+      if(n && !names.some(x => x.toLowerCase() === n.toLowerCase())){ names.push(n); added++; }
+    });
+    return added;
+  }
+
+  function save(){ try{ localStorage.setItem(STORE, JSON.stringify(names)); }catch(_){} }
+  function load(){ try{ const v = JSON.parse(localStorage.getItem(STORE)); if(Array.isArray(v)) mergeNames(v); }catch(_){} }
+
+  function sealRoll(){
+    if(nameEl.value.trim()) commit();
+    if(!names.length){ flashNote('The roll is empty \u2014 name someone first.'); return; }
+    const blob = new Blob([JSON.stringify({ anathema: 1, names }, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'anathema-roll.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    flashNote('Roll sealed \u2014 ' + names.length + ' name' + (names.length === 1 ? '' : 's') + '.');
+  }
+
+  document.getElementById('export').addEventListener('click', sealRoll);
+  document.getElementById('import').addEventListener('click', () => fileEl.click());
+  fileEl.addEventListener('change', () => {
+    const f = fileEl.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.names) ? data.names : null);
+        if(!list) throw 0;
+        const added = mergeNames(list);
+        render();
+        flashNote(added ? 'Unsealed \u2014 ' + added + ' name' + (added === 1 ? '' : 's') + ' added.' : 'Nothing new in that roll.');
+      }catch(_){ flashNote('That file is not a readable roll.'); }
+      fileEl.value = '';
+    };
+    reader.readAsText(f);
+  });
+
+  load();
+  render();
+</script>
+</body>
+</html>
